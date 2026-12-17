@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>REGIE RTC</title>
+<style>
+  body { font-family: Arial, sans-serif; background:#111; color:white; text-align:center; padding:20px; }
+  img { width:180px; margin-bottom:10px; }
+  h1 { margin:5px 0 20px 0; letter-spacing:2px; }
+  #chrono { font-size:70px; font-weight:bold; background:#222; padding:20px; border-radius:15px; margin:20px auto; width:350px; }
+  #statut { font-size:22px; margin-bottom:20px; color:#ffcc00; }
+  .boutons { display:flex; flex-wrap:wrap; justify-content:center; gap:15px; max-width:700px; margin:auto; }
+  button { font-size:20px; font-weight:bold; padding:20px 30px; border:none; border-radius:12px; cursor:pointer; min-width:200px; }
+  .vert { background:#00b050; color:white; }
+  .rouge { background:#e60000; color:white; }
+  .orange { background:#ff8c00; color:white; }
+  .bleu { background:#0070c0; color:white; }
+  .gris { background:#444; color:white; }
+  button:active { transform:scale(0.97); }
+</style>
+</head>
+<body>
+
+<img src="logo.png" alt="Logo RTC">
+<h1>REGIE RTC</h1>
+
+<div id="statut">EN ATTENTE</div>
+<div id="chrono">00:00:00</div>
+
+<div class="boutons">
+  <button class="vert" onclick="demarrer()">▶ DEMARRER</button>
+  <button class="orange" onclick="pause()">⏸ PAUSE</button>
+  <button class="rouge" onclick="arreter()">⏹ ARRETER</button>
+  <button class="bleu" onclick="micro()">🎤 MICRO ON / OFF</button>
+  <button class="bleu" onclick="jingle()">🎵 JINGLE</button>
+  <button class="gris" onclick="reset()">🔄 REMETTRE A ZERO</button>
+</div>
+
+<script>
+let secondes = 0;
+let timer = null;
+let microOn = false;
+
+function afficher() {
+  let h = String(Math.floor(secondes/3600)).padStart(2,'0');
+  let m = String(Math.floor((secondes%3600)/60)).padStart(2,'0');
+  let s = String(secondes%60).padStart(2,'0');
+  document.getElementById('chrono').textContent = h + ":" + m + ":" + s;
+}
+function demarrer() {
+  if (timer) return;
+  document.getElementById('statut').textContent = "🔴 EN DIRECT";
+  document.getElementById('statut').style.color = "#ff3333";
+  timer = setInterval(() => { secondes++; afficher(); }, 1000);
+}
+function pause() {
+  clearInterval(timer); timer = null;
+  document.getElementById('statut').textContent = "⏸ EN PAUSE";
+  document.getElementById('statut').style.color = "#ffcc00";
+}
+function arreter() {
+  clearInterval(timer); timer = null;
+  document.getElementById('statut').textContent = "EN ATTENTE";
+  document.getElementById('statut').style.color = "#ffcc00";
+}
+function reset() {
+  arreter(); secondes = 0; afficher();
+}
+function micro() {
+  microOn = !microOn;
+  alert(microOn ? "MICRO OUVERT" : "MICRO FERME");
+}
+function jingle() {
+  alert("Lancement du JINGLE RTC");
+}
+afficher();
+</script>
+
+</body>
+</html>
