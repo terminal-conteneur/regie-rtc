@@ -2,79 +2,289 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<title>REGIE RTC</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>REGIE RTC - Gestion Flotte et Engins</title>
 <style>
-  body { font-family: Arial, sans-serif; background:#111; color:white; text-align:center; padding:20px; }
-  img { width:180px; margin-bottom:10px; }
-  h1 { margin:5px 0 20px 0; letter-spacing:2px; }
-  #chrono { font-size:70px; font-weight:bold; background:#222; padding:20px; border-radius:15px; margin:20px auto; width:350px; }
-  #statut { font-size:22px; margin-bottom:20px; color:#ffcc00; }
-  .boutons { display:flex; flex-wrap:wrap; justify-content:center; gap:15px; max-width:700px; margin:auto; }
-  button { font-size:20px; font-weight:bold; padding:20px 30px; border:none; border-radius:12px; cursor:pointer; min-width:200px; }
-  .vert { background:#00b050; color:white; }
-  .rouge { background:#e60000; color:white; }
-  .orange { background:#ff8c00; color:white; }
-  .bleu { background:#0070c0; color:white; }
-  .gris { background:#444; color:white; }
-  button:active { transform:scale(0.97); }
+*{box-sizing:border-box;font-family:Arial,sans-serif}
+body{margin:0;background:#eef2f5;padding-bottom:40px}
+header{background:#0B2C4A;color:#fff;padding:16px;text-align:center}
+header img{width:80px;height:80px;object-fit:contain;background:#fff;border-radius:50%;padding:5px}
+header h1{margin:8px 0 0;font-size:20px}
+header p{margin:4px 0 0;color:#FFC107;font-size:13px}
+.container{padding:12px;max-width:900px;margin:auto}
+.card{background:#fff;border-radius:14px;padding:16px;margin-bottom:12px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+input,select,textarea{width:100%;padding:12px;margin:6px 0 12px;border:1px solid #ccc;border-radius:9px;font-size:15px}
+button{width:100%;padding:14px;border:0;border-radius:10px;font-weight:bold;cursor:pointer;font-size:15px;margin:6px 0}
+.btn-yellow{background:#FFC107}.btn-dark{background:#0B2C4A;color:#fff}.btn-red{background:#d32f2f;color:#fff}.btn-green{background:#2e7d32;color:#fff}
+.btn-small{width:auto;padding:8px 12px;font-size:13px}
+.tabs{display:flex;flex-wrap:wrap;background:#fff;border-radius:12px;overflow:hidden;margin-bottom:12px}
+.tabs button{flex:1;min-width:90px;background:#fff;color:#333;border-radius:0;margin:0}
+.tabs button.active{background:#0B2C4A;color:#fff}
+.hidden{display:none}
+.item{border-left:5px solid #FFC107;background:#f8f9fa;padding:12px;border-radius:10px;margin-bottom:10px}
+.small{font-size:12px;color:#666}
+.stat-grid{display:flex;gap:10px;flex-wrap:wrap}
+.stat{flex:1;min-width:120px;background:#eef2f5;border-radius:12px;padding:14px;text-align:center}
+.stat b{font-size:22px;display:block}
+label{font-size:13px;font-weight:bold}
 </style>
 </head>
 <body>
-
+<header>
 <img src="logo.png" alt="Logo RTC">
 <h1>REGIE RTC</h1>
+<p>Gestion Flotte et Engins - Terminal a Conteneurs</p>
+</header>
 
-<div id="statut">EN ATTENTE</div>
-<div id="chrono">00:00:00</div>
+<div class="container">
 
-<div class="boutons">
-  <button class="vert" onclick="demarrer()">▶ DEMARRER</button>
-  <button class="orange" onclick="pause()">⏸ PAUSE</button>
-  <button class="rouge" onclick="arreter()">⏹ ARRETER</button>
-  <button class="bleu" onclick="micro()">🎤 MICRO ON / OFF</button>
-  <button class="bleu" onclick="jingle()">🎵 JINGLE</button>
-  <button class="gris" onclick="reset()">🔄 REMETTRE A ZERO</button>
+<div id="page-accueil" class="card">
+<h2 style="text-align:center">Qui etes-vous ?</h2>
+<button class="btn-yellow" onclick="showPage('conducteur')">JE SUIS CONDUCTEUR<br><span style="font-weight:normal;font-size:13px">Entrer mes donnees, sans mot de passe</span></button>
+<button class="btn-dark" onclick="showPage('login-admin')">JE SUIS ADMINISTRATEUR<br><span style="font-weight:normal;font-size:13px">Mot de passe requis</span></button>
+<div class="stat-grid">
+<div class="stat"><b id="stat-engins">0</b><span>Engins</span></div>
+<div class="stat"><b id="stat-service">0</b><span>En service</span></div>
+<div class="stat"><b id="stat-panne">0</b><span>Pannes en attente</span></div>
+</div>
+</div>
+
+<div id="page-login-admin" class="card hidden">
+<h2>Acces Administrateur</h2>
+<label>Mot de passe Admin</label>
+<input type="password" id="mdpAdmin" placeholder="Mot de passe">
+<button class="btn-dark" onclick="loginAdmin()">Se connecter</button>
+<button class="btn-yellow" onclick="showPage('accueil')">Retour</button>
+</div>
+
+<div id="page-conducteur" class="hidden">
+<div class="tabs">
+<button class="active" id="tab-prise" onclick="tabC('prise')">Prise Service</button>
+<button id="tab-fin" onclick="tabC('fin')">Fin Service</button>
+<button id="tab-panne" onclick="tabC('panne')">Panne</button>
+<button id="tab-carb" onclick="tabC('carb')">Carburant</button>
+</div>
+
+<div id="c-prise" class="card">
+<h3>Prise de Service</h3>
+<label>Nom du conducteur</label><select id="p-nom"></select>
+<label>Engin / Vehicule</label><select id="p-engin"></select>
+<label>Service</label>
+<select id="p-service"><option>Patrouille</option><option>Logistique</option><option>Navette</option><option>Administration</option><option>Manutention Quai</option><option>Manutention Parc</option></select>
+<label>Quart</label>
+<select id="p-quart"><option>Jour (07h-19h)</option><option>Nuit (19h-07h)</option></select>
+<label>Compteur depart (Km ou Heures moteur)</label>
+<input id="p-compteur" type="number" placeholder="Ex: 125400">
+<label>Check-list, cochez si OK</label>
+<div class="small">
+<input type="checkbox" style="width:auto"> Freins
+<input type="checkbox" style="width:auto"> Pneus
+<input type="checkbox" style="width:auto"> Hydraulique
+<input type="checkbox" style="width:auto"> Spreader
+<input type="checkbox" style="width:auto"> Lumieres
+</div>
+<button class="btn-green" onclick="priseService()">Valider Prise de Service</button>
+</div>
+
+<div id="c-fin" class="card hidden">
+<h3>Fin de Service</h3>
+<label>Nom du conducteur</label><select id="f-nom"></select>
+<label>Engin / Vehicule</label><select id="f-engin"></select>
+<label>Compteur arrivee</label><input id="f-compteur" type="number">
+<label>Conteneurs manipules</label><input id="f-moves" type="number" placeholder="Ex: 45">
+<label>Carburant restant</label><input id="f-carb-rest" placeholder="Ex: 50%">
+<label>Remarques</label><textarea id="f-remarque"></textarea>
+<button class="btn-red" onclick="finService()">Valider Fin de Service</button>
+</div>
+
+<div id="c-panne" class="card hidden">
+<h3>Signaler une Panne</h3>
+<label>Nom du conducteur</label><select id="pan-nom"></select>
+<label>Engin / Vehicule</label><select id="pan-engin"></select>
+<label>Type de panne</label>
+<select id="pan-type"><option>Moteur</option><option>Hydraulique</option><option>Electrique</option><option>Frein</option><option>Pneu</option><option>Spreader</option><option>Climatisation</option><option>Autre</option></select>
+<label>Gravite</label>
+<select id="pan-gravite"><option>Legere, peut continuer</option><option>Immobilisante, arret immediat</option></select>
+<label>Description</label><textarea id="pan-desc"></textarea>
+<label>Lieu</label>
+<select id="pan-lieu"><option>Quai</option><option>Parc A</option><option>Parc B</option><option>Atelier</option><option>Autre</option></select>
+<button class="btn-red" onclick="signalerPanne()">Envoyer la Panne</button>
+</div>
+
+<div id="c-carb" class="card hidden">
+<h3>Saisir Carburant</h3>
+<label>Nom du conducteur</label><select id="carb-nom"></select>
+<label>Engin / Vehicule</label><select id="carb-engin"></select>
+<label>Litres pris</label><input id="carb-litres" type="number" placeholder="Ex: 50">
+<label>Compteur au moment du plein</label><input id="carb-compteur" type="number">
+<label>Numero bon de carburant</label><input id="carb-bon" placeholder="Ex: BON-001">
+<button class="btn-yellow" onclick="saisirCarburant()">Valider Carburant</button>
+</div>
+
+<button class="btn-dark" onclick="showPage('accueil')">Retour Accueil</button>
+</div>
+
+<div id="page-admin" class="hidden">
+<div class="tabs">
+<button class="active" id="a-tab-dash" onclick="tabA('dash')">Tableau Bord</button>
+<button id="a-tab-conduct" onclick="tabA('conduct')">Conducteurs</button>
+<button id="a-tab-engins" onclick="tabA('engins')">Engins</button>
+<button id="a-tab-pannes" onclick="tabA('pannes')">Pannes</button>
+<button id="a-tab-stats" onclick="tabA('stats')">Stats</button>
+</div>
+
+<div id="a-dash" class="card">
+<h3>Tableau de Bord Admin</h3>
+<div class="stat-grid">
+<div class="stat"><b id="a-nbConduct">0</b><span>Conducteurs</span></div>
+<div class="stat"><b id="a-nbEngins">0</b><span>Engins</span></div>
+<div class="stat"><b id="a-totalLitres">0</b><span>Litres total</span></div>
+<div class="stat"><b id="a-totalPannes">0</b><span>Pannes</span></div>
+</div>
+<h4>Services</h4><div id="liste-services"></div>
+<h4>Carburants</h4><div id="liste-carburants"></div>
+<button class="btn-green" onclick="exportCSV()">Exporter en Excel (CSV)</button>
+<button class="btn-red" onclick="showPage('accueil')">Deconnexion</button>
+</div>
+
+<div id="a-conduct" class="card hidden">
+<h3>Gestion Conducteurs</h3>
+<input id="new-nom" placeholder="Nom complet">
+<input id="new-matricule" placeholder="Matricule">
+<input id="new-code" placeholder="Code">
+<input id="new-tel" placeholder="Telephone">
+<button class="btn-green" onclick="ajouterConducteur()">Ajouter Conducteur</button>
+<div id="liste-conducteurs"></div>
+</div>
+
+<div id="a-engins" class="card hidden">
+<h3>Gestion Engins et Vehicules</h3>
+<input id="new-engin-nom" placeholder="Nom, ex: Reach Stacker RS-03">
+<select id="new-engin-type"><option>Reach Stacker</option><option>RTG</option><option>Portique STS</option><option>Tracteur Terminal</option><option>Straddle Carrier</option><option>Vehicule Patrouille</option><option>Vehicule Navette</option><option>Autre</option></select>
+<input id="new-engin-plaque" placeholder="Plaque / Numero parc">
+<button class="btn-green" onclick="ajouterEngin()">Ajouter Engin / Vehicule</button>
+<div id="liste-engins"></div>
+</div>
+
+<div id="a-pannes" class="card hidden">
+<h3>Gestion Pannes</h3>
+<div id="liste-pannes-admin"></div>
+</div>
+
+<div id="a-stats" class="card hidden">
+<h3>Statistiques</h3>
+<div id="stats-detail"></div>
+</div>
+</div>
+
 </div>
 
 <script>
-let secondes = 0;
-let timer = null;
-let microOn = false;
+const MDP_ADMIN = "ADMIN2026";
+let conducteurs = JSON.parse(localStorage.getItem('rtc_conducteurs') || '[{"nom":"Exemple Jean Mbarga","matricule":"RTC-001","code":"1234","tel":""}]');
+let engins = JSON.parse(localStorage.getItem('rtc_engins') || '[{"nom":"Reach Stacker RS-03","type":"Reach Stacker","plaque":"RS-03","statut":"Disponible"},{"nom":"Tracteur TT-12","type":"Tracteur Terminal","plaque":"TT-12","statut":"Disponible"}]');
+let services = JSON.parse(localStorage.getItem('rtc_services') || '[]');
+let pannes = JSON.parse(localStorage.getItem('rtc_pannes') || '[]');
+let carburants = JSON.parse(localStorage.getItem('rtc_carburants') || '[]');
 
-function afficher() {
-  let h = String(Math.floor(secondes/3600)).padStart(2,'0');
-  let m = String(Math.floor((secondes%3600)/60)).padStart(2,'0');
-  let s = String(secondes%60).padStart(2,'0');
-  document.getElementById('chrono').textContent = h + ":" + m + ":" + s;
+function save(){
+localStorage.setItem('rtc_conducteurs',JSON.stringify(conducteurs));
+localStorage.setItem('rtc_engins',JSON.stringify(engins));
+localStorage.setItem('rtc_services',JSON.stringify(services));
+localStorage.setItem('rtc_pannes',JSON.stringify(pannes));
+localStorage.setItem('rtc_carburants',JSON.stringify(carburants));
+render();
 }
-function demarrer() {
-  if (timer) return;
-  document.getElementById('statut').textContent = "🔴 EN DIRECT";
-  document.getElementById('statut').style.color = "#ff3333";
-  timer = setInterval(() => { secondes++; afficher(); }, 1000);
+function showPage(p){
+['accueil','login-admin','conducteur','admin'].forEach(x=>document.getElementById('page-'+x).classList.add('hidden'));
+document.getElementById('page-'+p).classList.remove('hidden');
+render();
 }
-function pause() {
-  clearInterval(timer); timer = null;
-  document.getElementById('statut').textContent = "⏸ EN PAUSE";
-  document.getElementById('statut').style.color = "#ffcc00";
+function tabC(t){
+['prise','fin','panne','carb'].forEach(x=>{document.getElementById('c-'+x).classList.add('hidden');document.getElementById('tab-'+x).classList.remove('active')});
+document.getElementById('c-'+t).classList.remove('hidden');
+document.getElementById('tab-'+t).classList.add('active');
 }
-function arreter() {
-  clearInterval(timer); timer = null;
-  document.getElementById('statut').textContent = "EN ATTENTE";
-  document.getElementById('statut').style.color = "#ffcc00";
+function tabA(t){
+['dash','conduct','engins','pannes','stats'].forEach(x=>{document.getElementById('a-'+x).classList.add('hidden');document.getElementById('a-tab-'+x).classList.remove('active')});
+document.getElementById('a-'+t).classList.remove('hidden');
+document.getElementById('a-tab-'+t).classList.add('active');
 }
-function reset() {
-  arreter(); secondes = 0; afficher();
+function loginAdmin(){
+if(document.getElementById('mdpAdmin').value===MDP_ADMIN){showPage('admin');alert('Bienvenue Admin')}
+else alert('Mot de passe incorrect');
 }
-function micro() {
-  microOn = !microOn;
-  alert(microOn ? "MICRO OUVERT" : "MICRO FERME");
+function remplir(){
+let c=conducteurs.map(x=>'<option>'+x.nom+' - '+x.matricule+'</option>').join('');
+let e=engins.map(x=>'<option>'+x.nom+' ('+x.plaque+') - '+x.statut+'</option>').join('');
+['p-nom','f-nom','pan-nom','carb-nom'].forEach(id=>document.getElementById(id).innerHTML=c);
+['p-engin','f-engin','pan-engin','carb-engin'].forEach(id=>document.getElementById(id).innerHTML=e);
 }
-function jingle() {
-  alert("Lancement du JINGLE RTC");
+function priseService(){
+let engin=document.getElementById('p-engin').value;
+if(engin.includes('Panne')) return alert('Engin en panne, choisissez un autre');
+services.push({date:new Date().toLocaleString(),nom:document.getElementById('p-nom').value,engin:engin,service:document.getElementById('p-service').value,quart:document.getElementById('p-quart').value,compteurDepart:document.getElementById('p-compteur').value,statut:'EN SERVICE'});
+save();alert('Prise de service enregistree');
 }
-afficher();
+function finService(){
+let nom=document.getElementById('f-nom').value, engin=document.getElementById('f-engin').value;
+let s=services.find(x=>x.nom===nom && x.engin===engin && x.statut==='EN SERVICE');
+if(!s) return alert('Aucune prise de service trouvee pour ce conducteur et cet engin');
+s.compteurArrivee=document.getElementById('f-compteur').value;
+s.moves=document.getElementById('f-moves').value;
+s.carbRest=document.getElementById('f-carb-rest').value;
+s.remarque=document.getElementById('f-remarque').value;
+s.statut='TERMINE';s.heureFin=new Date().toLocaleString();
+save();alert('Fin de service enregistree');
+}
+function signalerPanne(){
+pannes.push({date:new Date().toLocaleString(),nom:document.getElementById('pan-nom').value,engin:document.getElementById('pan-engin').value,type:document.getElementById('pan-type').value,gravite:document.getElementById('pan-gravite').value,desc:document.getElementById('pan-desc').value,lieu:document.getElementById('pan-lieu').value,statut:'EN ATTENTE'});
+save();alert('Panne envoyee');
+}
+function saisirCarburant(){
+carburants.push({date:new Date().toLocaleString(),nom:document.getElementById('carb-nom').value,engin:document.getElementById('carb-engin').value,litres:document.getElementById('carb-litres').value,compteur:document.getElementById('carb-compteur').value,bon:document.getElementById('carb-bon').value});
+save();alert('Carburant enregistre');
+}
+function ajouterConducteur(){
+let n=document.getElementById('new-nom').value;
+if(!n) return alert('Mettez le nom');
+conducteurs.push({nom:n,matricule:document.getElementById('new-matricule').value,code:document.getElementById('new-code').value,tel:document.getElementById('new-tel').value});
+save();alert('Conducteur ajoute');
+}
+function ajouterEngin(){
+let n=document.getElementById('new-engin-nom').value;
+if(!n) return alert('Mettez le nom');
+engins.push({nom:n,type:document.getElementById('new-engin-type').value,plaque:document.getElementById('new-engin-plaque').value,statut:'Disponible'});
+save();alert('Engin ajoute');
+}
+function supprimerConducteur(i){if(confirm('Supprimer ?')){conducteurs.splice(i,1);save()}}
+function supprimerEngin(i){if(confirm('Supprimer ?')){engins.splice(i,1);save()}}
+function terminerPanne(i){pannes[i].statut='TERMINE';save()}
+function exportCSV(){
+let csv='Date;Conducteur;Engin;Service;Quart;Compteur depart;Compteur arrivee;Statut\n';
+csv+=services.map(s=>[s.date,s.nom,s.engin,s.service,s.quart,s.compteurDepart||'',s.compteurArrivee||'',s.statut].join(';')).join('\n');
+let a=document.createElement('a');
+a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv);
+a.download='regie-rtc-services.csv';a.click();
+}
+function render(){
+remplir();
+document.getElementById('stat-engins').innerText=engins.length;
+document.getElementById('stat-service').innerText=services.filter(s=>s.statut==='EN SERVICE').length;
+document.getElementById('stat-panne').innerText=pannes.filter(p=>p.statut==='EN ATTENTE').length;
+document.getElementById('a-nbConduct').innerText=conducteurs.length;
+document.getElementById('a-nbEngins').innerText=engins.length;
+let litres=carburants.reduce((a,b)=>a+parseFloat(b.litres||0),0);
+document.getElementById('a-totalLitres').innerText=litres;
+document.getElementById('a-totalPannes').innerText=pannes.length;
+document.getElementById('liste-services').innerHTML=services.slice().reverse().map(s=>'<div class="item"><b>'+s.nom+'</b><br>'+s.engin+'<div class="small">'+s.date+' | '+s.service+' | '+s.quart+' | '+s.statut+'</div></div>').join('')||'Aucun service';
+document.getElementById('liste-carburants').innerHTML=carburants.slice().reverse().map(c=>'<div class="item"><b>'+c.litres+' Litres</b><br>'+c.engin+'<div class="small">'+c.date+' | '+c.nom+' | Bon: '+c.bon+'</div></div>').join('')||'Aucun carburant';
+document.getElementById('liste-conducteurs').innerHTML=conducteurs.map((c,i)=>'<div class="item"><b>'+c.nom+'</b> - '+c.matricule+'<div class="small">Code: '+c.code+' | Tel: '+c.tel+'</div><button class="btn-small btn-red" onclick="supprimerConducteur('+i+')">Supprimer</button></div>').join('');
+document.getElementById('liste-engins').innerHTML=engins.map((e,i)=>'<div class="item"><b>'+e.nom+'</b> - '+e.type+'<div class="small">Plaque: '+e.plaque+' | '+e.statut+'</div><button class="btn-small btn-red" onclick="supprimerEngin('+i+')">Supprimer</button></div>').join('');
+document.getElementById('liste-pannes-admin').innerHTML=pannes.map((p,i)=>'<div class="item"><b>'+p.type+'</b><br>'+p.engin+'<div class="small">'+p.date+' | '+p.nom+' | '+p.gravite+' | '+p.lieu+' | '+p.statut+'<br>'+p.desc+'</div>'+(p.statut!=='TERMINE'?'<button class="btn-small btn-green" onclick="terminerPanne('+i+')">Marquer termine</button>':'')+'</div>').join('')||'Aucune panne';
+document.getElementById('stats-detail').innerHTML='<p><b>Services:</b> '+services.length+'</p><p><b>En service:</b> '+services.filter(s=>s.statut==="EN SERVICE").length+'</p><p><b>Litres total:</b> '+litres+' L</p><p><b>Pannes:</b> '+pannes.length+'</p>';
+}
+render();
 </script>
-
 </body>
 </html>
